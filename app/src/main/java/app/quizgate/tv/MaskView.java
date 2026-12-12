@@ -98,7 +98,7 @@ public class MaskView extends FrameLayout {
         LinearLayout topRow = Ui.row(c);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        kicker = Ui.label(c, "本次观看时间到", 20, Ui.DIM);
+        kicker = Ui.label(c, S.t("本次观看时间到"), 20, Ui.DIM);
         kicker.setMaxLines(1);
         kicker.setEllipsize(TextUtils.TruncateAt.END);
         topRow.addView(kicker, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -174,7 +174,7 @@ public class MaskView extends FrameLayout {
 
         // 答错后的「下一题」按钮：与提示行同一个位置，显示时把提示行收起来。
         // 不再自动跳题 —— 解析要留给用户看完，由他自己按 OK 或点这一行继续。
-        nextBtn = Ui.label(c, "下一题  ▶", 22, Ui.ACCENT);
+        nextBtn = Ui.label(c, S.t("下一题  ▶"), 22, Ui.ACCENT);
         nextBtn.setGravity(Gravity.CENTER);
         nextBtn.setBackground(selectedBg());
         nextBtn.setClickable(true);
@@ -193,7 +193,7 @@ public class MaskView extends FrameLayout {
         ImageView logo = new ImageView(c);
         logo.setImageResource(R.drawable.home_logo);
         brand.addView(logo, new LinearLayout.LayoutParams(Ui.dp(c, 30), Ui.dp(c, 30)));
-        TextView name = Ui.label(c, "答题续时", 18, Ui.DIM);
+        TextView name = Ui.label(c, S.t("答题续时"), 18, Ui.DIM);
         name.setPadding(Ui.dp(c, 10), 0, 0, 0);
         brand.addView(name);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
@@ -223,14 +223,14 @@ public class MaskView extends FrameLayout {
         long left = cooldownUntilWall - System.currentTimeMillis();
         if (left <= 0) {
             cooldownUntilWall = 0L;
-            nextBtn.setText("下一题  ▶");
+            nextBtn.setText(S.t("下一题  ▶"));
             return;
         }
         updateCooldownLabel(left);
     }
 
     private void updateCooldownLabel(long left) {
-        nextBtn.setText("冷却中 " + ((left + 999) / 1000) + " 秒");
+        nextBtn.setText(S.t("冷却中 ") + ((left + 999) / 1000) + S.t(" 秒"));
     }
 
     private boolean cooling() {
@@ -273,10 +273,10 @@ public class MaskView extends FrameLayout {
             String t = "答题加时间 · 已攒 " + Core.fmt(prefs.balanceMs())
                     + " · 答对 +" + GateRules.secText(prefs.perAnswerSec())
                     + " · 答错 −" + GateRules.secText(prefs.perWrongSec());
-            kicker.setText(q.fallback ? t + " · 已用默认题库" : t);
+            kicker.setText(q.fallback ? t + S.t(" · 已用默认题库") : t);
         } else if (q.fallback) {
             kicker.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17);
-            kicker.setText(prog + " · 已用默认题库");
+            kicker.setText(prog + S.t(" · 已用默认题库"));
         } else {
             kicker.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
             kicker.setText(prog);
@@ -330,12 +330,12 @@ public class MaskView extends FrameLayout {
     private String unlockText() {
         int mode = prefs.mode();
         if (mode == GateRules.MODE_BANK) {
-            return "攒够 " + prefs.minBankMin() + " 分钟，开始观看";
+            return S.t("攒够 ") + prefs.minBankMin() + S.t(" 分钟，开始观看");
         }
         if (mode == GateRules.MODE_DELAY) {
-            return "答对了，延长 " + extendMin + " 分钟";
+            return S.t("答对了，延长 ") + extendMin + S.t(" 分钟");
         }
-        return "连对达标，解锁 " + prefs.extendMin() + " 分钟";
+        return S.t("连对达标，解锁 ") + prefs.extendMin() + S.t(" 分钟");
     }
 
     private void answer(int i) {
@@ -355,7 +355,7 @@ public class MaskView extends FrameLayout {
                 }
                 feedback.setText(t);
                 kicker.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-                kicker.setText("答题加时间 · 已攒 " + Core.fmt(bal)
+                kicker.setText(S.t("答题加时间 · 已攒 ") + Core.fmt(bal)
                         + " · 答对 +" + GateRules.secText(prefs.perAnswerSec())
                         + " · 答错 −" + GateRules.secText(prefs.perWrongSec()));
                 postDelayed(this::nextQuestion, 700);
@@ -389,7 +389,7 @@ public class MaskView extends FrameLayout {
                 penalty = prefs.bankActive() && prefs.perWrongSec() > 0
                         ? "　积分 −" + GateRules.secText(prefs.perWrongSec()) : "";
             }
-            feedback.setText("正确答案是「" + q.options[q.answer] + "」" + ex + penalty
+            feedback.setText(S.t("正确答案是「") + q.options[q.answer] + "」" + ex + penalty
                     + (cd > 0 ? "　冷却 " + (cd / 1000) + " 秒" : ""));
             // 不自动跳题：解析要留给用户看完，亮出「下一题」，他按 OK / 点这一行才继续。
             // 540dp 高的电视上「解析两行 + 按钮 + 品牌角标」会顶出屏幕，等按钮出现时先收起
@@ -400,7 +400,7 @@ public class MaskView extends FrameLayout {
                 waitNext = true;
                 hint.setVisibility(View.GONE);
                 brandRow.setVisibility(View.GONE);
-                nextBtn.setText("下一题  ▶");
+                nextBtn.setText(S.t("下一题  ▶"));
                 nextBtn.setVisibility(View.VISIBLE);
             }
         }

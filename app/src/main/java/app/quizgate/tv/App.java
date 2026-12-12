@@ -75,6 +75,8 @@ public class App extends Application {
     @Override public void onCreate() {
         super.onCreate();
         final Context ctx = getApplicationContext();
+        // v1.8.0：双语字符串表在进程启动时初始化一次，语言偏好持久化在 S 自己的偏好里。
+        S.init(ctx);
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
 
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {

@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
     /** 1.7.1「隐藏图标」开关行：全局项，默认关。 */
     private TextView valueHideIcon;
     private TextView valueVersion, valueLog;
+    /** v1.8.0 语言切换行：中文 / English。 */
+    private TextView valueLang;
     /** 1.6.0 规则引擎设置行（只在「答题方式」页里按方式显示）。 */
     private TextView valueFixedNeed, valueFirstNeed, valueStepAdd,
             valuePer, valueMinBank, valueWindow, valueRest,
@@ -179,7 +181,7 @@ public class MainActivity extends Activity {
 
         // 1.2.9：原来最上面那块（← 返回首页 / 「答题续时」/ 一句说明 / 「未开始 · 待机」状态行）
         // 整块删掉，抬头直接是「设置」。返回入口仍在页底，「BACK」也照旧可回首页。
-        settingsTitle = Ui.title(this, "设置", 34);
+        settingsTitle = Ui.title(this, S.t("设置"), 34);
         content.addView(settingsTitle);
 
         // 熔断横幅不是「顶部模块」，是故障态的唯一显眼出口：正常时 GONE，只在连续崩溃后出现。
@@ -205,43 +207,45 @@ public class MainActivity extends Activity {
         // 下面 addParam() 建的行都进 paramsBox，展开哪个方式就搬到哪个方式的展开区里。
         buildModePicker();
 
-        valueDuration = addParam("本次时长", this::openDurationPanel);
-        valueExtend = addParam("答对延长", this::openExtendPanel);
-        valueFixedNeed = addParam("连对题数", this::openFixedNeedPanel);
-        valueFirstNeed = addParam("首次解锁题数", this::openFirstNeedPanel);
-        valueStepAdd = addParam("之后每次题数", this::openStepAddPanel);
-        valuePer = addParam("答对加时间", this::openPerAnswerPanel);
-        valueWrongSec = addParam("答错减时间", this::openWrongSecPanel);
-        valueMinBank = addParam("起看门槛", this::openMinBankPanel);
+        valueDuration = addParam(S.t("本次时长"), this::openDurationPanel);
+        valueExtend = addParam(S.t("答对延长"), this::openExtendPanel);
+        valueFixedNeed = addParam(S.t("连对题数"), this::openFixedNeedPanel);
+        valueFirstNeed = addParam(S.t("首次解锁题数"), this::openFirstNeedPanel);
+        valueStepAdd = addParam(S.t("之后每次题数"), this::openStepAddPanel);
+        valuePer = addParam(S.t("答对加时间"), this::openPerAnswerPanel);
+        valueWrongSec = addParam(S.t("答错减时间"), this::openWrongSecPanel);
+        valueMinBank = addParam(S.t("起看门槛"), this::openMinBankPanel);
         // 顺序按「攒 → 跨天 → 清空」排：清空是最后一颗动作按钮，别夹在参数中间
-        valueCarryOver = addParam("余额跨天", this::toggleBalanceCarryOver);
-        valueClearBalance = addParam("清空当前累计积分", this::promptClearBalance);
-        valueWindow = addRow("看电视时间", this::openWindowPanel);
+        valueCarryOver = addParam(S.t("余额跨天"), this::toggleBalanceCarryOver);
+        valueClearBalance = addParam(S.t("清空当前累计积分"), this::promptClearBalance);
+        valueWindow = addRow(S.t("看电视时间"), this::openWindowPanel);
         // 「连续观看上限」和「强制休息」原本是同一个键（watchLimitMin）的两个入口，
         // 改一个另一个跟着变，家长以为是两条设置打架。1.6.2 只留这一行。
-        valueRest = addRow("看多久歇多久", this::openRestPanel);
-        valueReset = addRow("每日重置", this::openResetPanel);
-        valuePause = addRow("答题暂停播放", this::togglePauseOnQuiz);
-        valueGrade = addRow("题目年级", this::openStagePanel);
-        valueBank = addRow("题库管理", this::showBankManager);
-        valuePin = addRow("家长口令", this::promptSetPin);
-        valueRecovery = addRow("恢复码", this::onRecoveryRow);
+        valueRest = addRow(S.t("看多久歇多久"), this::openRestPanel);
+        valueReset = addRow(S.t("每日重置"), this::openResetPanel);
+        valuePause = addRow(S.t("答题暂停播放"), this::togglePauseOnQuiz);
+        valueGrade = addRow(S.t("题目年级"), this::openStagePanel);
+        valueBank = addRow(S.t("题库管理"), this::showBankManager);
+        valuePin = addRow(S.t("家长口令"), this::promptSetPin);
+        valueRecovery = addRow(S.t("恢复码"), this::onRecoveryRow);
         // 1.3.0：授权自检、显示权限按钮、卸载留痕全部收进「守护状态」子页，
         // 设置页只留这一个入口。家长按进去能看到每一项的状态与修复命令。
-        valueGuard = addRow("守护状态", this::showGuardPanel);
-        valueHideIcon = addRow("隐藏图标", this::toggleHideIcon);
+        valueGuard = addRow(S.t("守护状态"), this::showGuardPanel);
+        valueHideIcon = addRow(S.t("隐藏图标"), this::toggleHideIcon);
+        // v1.8.0：语言切换。中文界面 + 12.9 万中文题库 / English 界面 + 美国 K-8 英文题库。
+        valueLang = addRow(S.t("语言 / Language"), this::openLangPanel);
         // 1.7.2：这一行同时也是升级入口——有新版时右侧会写「· 最新 X.Y.Z」，点它弹升级框
-        valueVersion = addRow("当前版本", this::onVersionRow);
+        valueVersion = addRow(S.t("当前版本"), this::onVersionRow);
 
         // 顶部返回按钮删掉后，进设置页的默认焦点落在「看电视时间」上
         firstRow = (View) valueWindow.getParent();
 
         // 授权自检后面原本是一大段日志文字，直接铺在设置页上又长又像报错。
         // 现在只在自检下面留一个入口，点进去是独立子页。
-        valueLog = addRow("运行日志", this::showLogPanel);
+        valueLog = addRow(S.t("运行日志"), this::showLogPanel);
 
         // 底部再给一个返回：滚到最后一项时不用再往上找
-        TextView backBottom = Ui.key(this, "← 返回首页", 22);
+        TextView backBottom = Ui.key(this, S.t("← 返回首页"), 22);
         backBottom.setBackgroundResource(R.drawable.opt_bg);
         LinearLayout.LayoutParams bblp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 64));
         bblp.topMargin = Ui.dp(this, 22);
@@ -403,7 +407,7 @@ public class MainActivity extends Activity {
         }
         applyRows(true);
         refresh();
-        toast("答题方式：" + GateRules.modeName(mode));
+        toast(S.t("答题方式：") + GateRules.modeName(mode));
     }
 
     /** 单选行的 ●/○ 与右侧摘要，全部按当前 prefs 重画。 */
@@ -425,18 +429,18 @@ public class MainActivity extends Activity {
     private String modeSummary(int mode) {
         switch (mode) {
             case GateRules.MODE_STREAK:
-                return "连对 " + prefs.fixedNeed() + " 题解锁";
+                return S.t("连对 ") + prefs.fixedNeed() + S.t(" 题解锁");
             case GateRules.MODE_UNLOCK:
-                return "首次 " + prefs.firstNeed() + " 题 · 之后每次 +" + prefs.stepAdd() + " 题";
+                return S.t("首次 ") + prefs.firstNeed() + S.t(" 题 · 之后每次 +") + prefs.stepAdd() + S.t(" 题");
             case GateRules.MODE_BANK:
                 // 余额是这个模式的核心状态，摘要里直接写「已攒多少」，家长不用点进参数才知道。
                 // 用 mm:ss 而不是整分钟：0:24 显示成「0 分钟」会让人以为余额是 0。
-                return "已攒 " + Core.fmt(prefs.balanceMs()) + " · 满 "
+                return S.t("已攒 ") + Core.fmt(prefs.balanceMs()) + S.t(" · 满 ")
                         + prefs.minBankMin() + " 分钟可看";
             case GateRules.MODE_OFF:
-                return "不答题 · 只保留看电视时间与休息规则";
+                return S.t("不答题 · 只保留看电视时间与休息规则");
             default:
-                return "锁屏答 1 题 · 答对 +" + prefs.extendMin() + " 分钟";
+                return S.t("锁屏答 1 题 · 答对 +") + prefs.extendMin() + S.t(" 分钟");
         }
     }
 
@@ -478,8 +482,8 @@ public class MainActivity extends Activity {
         LinearLayout titles = Ui.col(this);
         titles.setGravity(Gravity.START);
         titles.setPadding(Ui.dp(this, 18), 0, 0, 0);
-        titles.addView(Ui.title(this, "答题续时", 30));
-        titles.addView(Ui.label(this, "到点一题 · 答对续时", 17, Ui.DIM));
+        titles.addView(Ui.title(this, S.t("答题续时"), 30));
+        titles.addView(Ui.label(this, S.t("到点一题 · 答对续时"), 17, Ui.DIM));
         brand.addView(titles, new LinearLayout.LayoutParams(-2, -2));
         home.addView(brand, new LinearLayout.LayoutParams(-1, -2));
 
@@ -510,7 +514,7 @@ public class MainActivity extends Activity {
         bottomRule.setBackgroundColor(0xFF1F1F1F);
         card.addView(bottomRule, new LinearLayout.LayoutParams(-1, Ui.dp(this, 1)));
 
-        homePhase = Ui.label(this, "未开始 · 待机", 21, Ui.DIM);
+        homePhase = Ui.label(this, S.t("未开始 · 待机"), 21, Ui.DIM);
         homePhase.setGravity(Gravity.START);
         info.addView(homePhase);
 
@@ -529,7 +533,7 @@ public class MainActivity extends Activity {
         info.addView(homeGuard, glp);
 
         // 首页状态卡只显示当前模式；可点入口在底部「模式」按钮（D2 上顶部文字进不了焦点树）。
-        homeModeLabel = Ui.label(this, "答题模式：答题延时 ›", 17, Ui.ACCENT);
+        homeModeLabel = Ui.label(this, S.t("答题模式：答题延时 ›"), 17, Ui.ACCENT);
         homeModeLabel.setGravity(Gravity.START);
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-2, -2);
         mlp.topMargin = Ui.dp(this, 6);
@@ -573,7 +577,7 @@ public class MainActivity extends Activity {
         // 「答题开/停」不单独占按钮：开/停语义收在「答题方式」里的「答题关」。
         LinearLayout earnRow = Ui.row(this);
         earnRow.setGravity(Gravity.CENTER);
-        homeBtnEarn = Ui.homeKey(this, "答题加时间", false);
+        homeBtnEarn = Ui.homeKey(this, S.t("答题加时间"), false);
         homeBtnEarn.setMinWidth(Ui.dp(this, 260));
         homeBtnEarn.setMinHeight(Ui.dp(this, 58));
         homeBtnEarn.setOnClickListener(v -> openEarnQuiz());
@@ -590,17 +594,17 @@ public class MainActivity extends Activity {
         int coreW = Ui.dp(this, 250);
         int coreH = Ui.dp(this, 68);
 
-        homeBtnGate = Ui.homeKey(this, "启动软件", true);
+        homeBtnGate = Ui.homeKey(this, S.t("启动软件"), true);
         homeBtnGate.setOnClickListener(v -> toggleGate());
         coreRow.addView(homeBtnGate, new LinearLayout.LayoutParams(coreW, coreH));
 
-        homeBtnMode = Ui.homeKey(this, "答题方式", false);
+        homeBtnMode = Ui.homeKey(this, S.t("答题方式"), false);
         homeBtnMode.setOnClickListener(v -> showModeConfig());
         LinearLayout.LayoutParams modeBtnLp = new LinearLayout.LayoutParams(coreW, coreH);
         modeBtnLp.leftMargin = Ui.dp(this, 14);
         coreRow.addView(homeBtnMode, modeBtnLp);
 
-        homeBtnSet = Ui.homeKey(this, "设置", false);
+        homeBtnSet = Ui.homeKey(this, S.t("设置"), false);
         homeBtnSet.setOnClickListener(v -> showSettings());
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(coreW, coreH);
         slp.leftMargin = Ui.dp(this, 14);
@@ -610,7 +614,7 @@ public class MainActivity extends Activity {
         rlp.topMargin = Ui.dp(this, 16);
         home.addView(coreRow, rlp);
 
-        TextView hint = Ui.label(this, "方向键选择 · OK 确认 · 在本页面不计时，回电视继续",
+        TextView hint = Ui.label(this, S.t("方向键选择 · OK 确认 · 在本页面不计时，回电视继续"),
                 16, Ui.DIM);
         hint.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
@@ -686,6 +690,7 @@ public class MainActivity extends Activity {
         row(valueRecovery, global);
         row(valueGuard, global);
         row(valueHideIcon, global);
+        row(valueLang, global);
         row(valueVersion, global);
         row(valueLog, global);
         if (modeIntro != null) modeIntro.setVisibility(modeConfig ? View.VISIBLE : View.GONE);
@@ -695,7 +700,7 @@ public class MainActivity extends Activity {
             modeBankNote.setVisibility(bankMode ? View.VISIBLE : View.GONE);
         }
         applyModeFold(modeConfig);
-        settingsTitle.setText(modeConfig ? "答题方式" : "设置");
+        settingsTitle.setText(modeConfig ? S.t("答题方式") : S.t("设置"));
         // 焦点先落在「正在用的那一种」的标题行上：进页面第一眼就看见自己现在的规则
         firstRow = modeConfig ? modeHeaders.get(headerIndex()) : (View) valueWindow.getParent();
     }
@@ -782,7 +787,7 @@ public class MainActivity extends Activity {
             android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "未知";
+            return S.t("未知");
         }
     }
 
@@ -799,7 +804,7 @@ public class MainActivity extends Activity {
     private String versionLabel() {
         String base = versionText();
         if (!hasNewVersion()) return base;
-        return base + " · 最新 " + latest.versionName;
+        return base + S.t(" · 最新 ") + latest.versionName;
     }
 
     /**
@@ -814,7 +819,7 @@ public class MainActivity extends Activity {
         }
         // 手上没有新版信息（没查过 / 上次没网 / 刚升完）：点一下就当「立即再查一次」，
         // 查到了直接弹升级框，查不到明确回一句「已是最新」，别让家长对着灰字猜。
-        toast("正在检查最新版本…");
+        toast(S.t("正在检查最新版本…"));
         checkUpdate(true, true);
     }
 
@@ -853,13 +858,13 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(Ui.dp(this, 88), Ui.dp(this, 44), Ui.dp(this, 88), Ui.dp(this, 44));
 
-        TextView back = Ui.key(this, "← 返回设置", 22);
+        TextView back = Ui.key(this, S.t("← 返回设置"), 22);
         back.setBackgroundResource(R.drawable.opt_bg);
         back.setMinWidth(Ui.dp(this, 190));
         box.addView(back, new LinearLayout.LayoutParams(-2, Ui.dp(this, 56)));
         back.setOnClickListener(v -> hideGuardPanel());
 
-        TextView title = Ui.title(this, "守护状态", 30);
+        TextView title = Ui.title(this, S.t("守护状态"), 30);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.topMargin = Ui.dp(this, 16);
         box.addView(title, tlp);
@@ -868,7 +873,7 @@ public class MainActivity extends Activity {
         guardBody.setOrientation(LinearLayout.VERTICAL);
         box.addView(guardBody, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView backBottom = Ui.key(this, "← 返回设置", 22);
+        TextView backBottom = Ui.key(this, S.t("← 返回设置"), 22);
         backBottom.setBackgroundResource(R.drawable.opt_bg);
         LinearLayout.LayoutParams bblp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 58));
         bblp.topMargin = Ui.dp(this, 18);
@@ -898,11 +903,11 @@ public class MainActivity extends Activity {
     /** 设置页显示当前题库名；题库被删或目录损坏时静默切回默认，别让抽题一直空转。 */
     private String bankName() {
         String id = prefs.activeBankId();
-        if (BankStore.BUILTIN_ID.equals(id)) return "默认题库";
+        if (BankStore.BUILTIN_ID.equals(id)) return S.t("默认题库");
         BankStore.Meta m = bankStore == null ? null : bankStore.meta(id);
         if (m == null) {
             prefs.setActiveBankId(BankStore.BUILTIN_ID);
-            return "默认题库";
+            return S.t("默认题库");
         }
         return m.name;
     }
@@ -979,7 +984,7 @@ public class MainActivity extends Activity {
         slp.topMargin = Ui.dp(this, 6);
         guardBody.addView(sub, slp);
 
-        TextView sec = Ui.label(this, "授权自检", 22, Ui.TEXT);
+        TextView sec = Ui.label(this, S.t("授权自检"), 22, Ui.TEXT);
         sec.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams seclp = new LinearLayout.LayoutParams(-1, -2);
         seclp.topMargin = Ui.dp(this, 20);
@@ -1001,7 +1006,7 @@ public class MainActivity extends Activity {
         // 「未启用」这种需要 adb 才能处理的提示不再打扰家长（可选功能，装机时配）。
         Anchor.Report ar = anchorReport;
         if (ar != null && ar.uninstalls > 0) {
-            TextView warn = Ui.label(this, "⚠ 检测到曾被卸载 " + ar.uninstalls + " 次\n" + ar.detail(),
+            TextView warn = Ui.label(this, S.t("⚠ 检测到曾被卸载 ") + ar.uninstalls + " 次\n" + ar.detail(),
                     17, Ui.BAD);
             warn.setLineSpacing(Ui.dp(this, 3), 1f);
             LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, -2);
@@ -1018,7 +1023,7 @@ public class MainActivity extends Activity {
         guardBody.addView(perm, plp);
         perm.setOnClickListener(v -> requestOverlay());
 
-        TextView recheck = Ui.key(this, "重新检测", 19);
+        TextView recheck = Ui.key(this, S.t("重新检测"), 19);
         recheck.setBackgroundResource(R.drawable.opt_bg);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 56));
         rlp.topMargin = Ui.dp(this, 10);
@@ -1027,11 +1032,11 @@ public class MainActivity extends Activity {
             anchorReport = Anchor.sync(this, prefs);
             refresh();
             refreshGuardPanel();
-            toast("已重新检测");
+            toast(S.t("已重新检测"));
         });
 
         if (safe) {
-            TextView fix = Ui.key(this, "解除安全模式（需要家长口令）", 19);
+            TextView fix = Ui.key(this, S.t("解除安全模式（需要家长口令）"), 19);
             fix.setBackgroundResource(R.drawable.opt_bg);
             LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 56));
             flp.topMargin = Ui.dp(this, 10);
@@ -1058,7 +1063,7 @@ public class MainActivity extends Activity {
     private View authLine(String name, boolean ok, String adb) {
         LinearLayout box = Ui.col(this);
         box.setGravity(Gravity.START);
-        TextView t = Ui.label(this, (ok ? "✓ " : "✗ ") + name + "：" + (ok ? "正常" : "缺失"),
+        TextView t = Ui.label(this, (ok ? "✓ " : "✗ ") + name + "：" + (ok ? S.t("正常") : S.t("缺失")),
                 19, ok ? Ui.ACCENT : Ui.BAD);
         box.addView(t);
         if (adb != null) box.addView(mono(adb));
@@ -1073,7 +1078,7 @@ public class MainActivity extends Activity {
         if (miss.length() == 0) {
             homeAuth.setVisibility(View.GONE);
         } else {
-            homeAuth.setText("授权缺失：" + miss.toString().trim() + " → 进「设置 → 守护状态」");
+            homeAuth.setText(S.t("授权缺失：") + miss.toString().trim() + S.t(" → 进「设置 → 守护状态」"));
             homeAuth.setVisibility(View.VISIBLE);
         }
     }
@@ -1152,11 +1157,34 @@ public class MainActivity extends Activity {
     }
 
     private static String countLabel(int n) {
-        return n > 0 ? String.format(java.util.Locale.CHINA, "%,d 题", n) : "暂无数据";
+        return n > 0 ? String.format(java.util.Locale.CHINA, S.t("%,d 题"), n) : S.t("暂无数据");
     }
 
     private static String fmtNum(int n) {
         return String.format(java.util.Locale.CHINA, "%,d", n);
+    }
+
+    /**
+     * v1.8.0 语言切换：复用 OptionPanel，两个预设项（中文 / English）+ 一个说明行。
+     * 选中后用 recreate() 重建 Activity，让所有已建好的 TextView 文案整体换新语言。
+     */
+    private void openLangPanel() {
+        String[] labels = {"中文", "English"};
+        int[] vals = {0, 1};
+        int cur = S.isEn() ? 1 : 0;
+        mountOption(new OptionPanel(this, S.t("语言 / Language"),
+                S.t("切换语言后需重启应用生效"),
+                labels, vals, cur, "", 0, 1,
+                v -> {
+                    boolean wantEn = v == 1;
+                    if (S.isEn() != wantEn) {
+                        S.setEn(wantEn);
+                        recreate();
+                    } else {
+                        hideOptionPanel();
+                    }
+                },
+                this::hideOptionPanel));
     }
 
     /** 本次时长：1 / 5 / 10 / 15 / 30 分钟，或自定义（数字键盘）。 */
@@ -1169,7 +1197,7 @@ public class MainActivity extends Activity {
                     prefs.setDurationMin(v);
                     hideOptionPanel();
                     refresh();
-                    toast("本次时长：" + v + " 分钟");
+                    toast(S.t("本次时长：") + v + S.t(" 分钟"));
                 }, this::hideOptionPanel));
     }
 
@@ -1183,7 +1211,7 @@ public class MainActivity extends Activity {
                     prefs.setExtendMin(v);
                     hideOptionPanel();
                     refresh();
-                    toast("答对延长：+ " + v + " 分钟");
+                    toast(S.t("答对延长：+ ") + v + S.t(" 分钟"));
                 }, this::hideOptionPanel));
     }
 
@@ -1194,7 +1222,7 @@ public class MainActivity extends Activity {
         int[] vals = {1, 2, 3, 5, 10};
         mountOption(new OptionPanel(this, "连对题数（固定）", labels, vals, prefs.fixedNeed(),
                 "题", 1, 10,
-                v -> { prefs.setFixedNeed(v); hideOptionPanel(); refresh(); toast("连对题数：" + v + " 题"); },
+                v -> { prefs.setFixedNeed(v); hideOptionPanel(); refresh(); toast(S.t("连对题数：") + v + S.t(" 题")); },
                 this::hideOptionPanel));
     }
 
@@ -1203,7 +1231,7 @@ public class MainActivity extends Activity {
         int[] vals = {3, 5, 8, 10};
         mountOption(new OptionPanel(this, "首次解锁题数", labels, vals, prefs.firstNeed(),
                 "题", 1, 20,
-                v -> { prefs.setFirstNeed(v); hideOptionPanel(); refresh(); toast("首次解锁：" + v + " 题"); },
+                v -> { prefs.setFirstNeed(v); hideOptionPanel(); refresh(); toast(S.t("首次解锁：") + v + S.t(" 题")); },
                 this::hideOptionPanel));
     }
 
@@ -1212,7 +1240,7 @@ public class MainActivity extends Activity {
         int[] vals = {1, 2, 3, 5};
         mountOption(new OptionPanel(this, "之后每次题数", labels, vals, prefs.stepAdd(),
                 "题", 1, 10,
-                v -> { prefs.setStepAdd(v); hideOptionPanel(); refresh(); toast("之后每次：" + v + " 题"); },
+                v -> { prefs.setStepAdd(v); hideOptionPanel(); refresh(); toast(S.t("之后每次：") + v + S.t(" 题")); },
                 this::hideOptionPanel));
     }
 
@@ -1226,7 +1254,7 @@ public class MainActivity extends Activity {
                 v -> {
                     prefs.setPerAnswerSec(v);
                     hideOptionPanel(); refresh();
-                    toast("答对 +" + GateRules.secText(v));
+                    toast(S.t("答对 +") + GateRules.secText(v));
                 }, this::hideOptionPanel));
     }
 
@@ -1240,7 +1268,7 @@ public class MainActivity extends Activity {
                 v -> {
                     prefs.setPerWrongSec(v);
                     hideOptionPanel(); refresh();
-                    toast("答错 −" + GateRules.secText(v));
+                    toast(S.t("答错 −") + GateRules.secText(v));
                 }, this::hideOptionPanel));
     }
 
@@ -1259,7 +1287,7 @@ public class MainActivity extends Activity {
                     if (prefs.gateOn()) startService(new Intent(this, GateService.class)
                             .setAction(GateService.ACTION_APPLY_MODE));
                     refresh();
-                    toast("起看门槛：满 " + v + " 分钟才能开始看");
+                    toast(S.t("起看门槛：满 ") + v + S.t(" 分钟才能开始看"));
                 }, this::hideOptionPanel));
     }
 
@@ -1285,7 +1313,7 @@ public class MainActivity extends Activity {
      */
     private static String windowText(int start, int end) {
         String t = clockText(start) + " – " + clockText(end);
-        return start == end ? t + "（等同全天）" : t;
+        return start == end ? t + S.t("（等同全天）") : t;
     }
 
     /**
@@ -1293,8 +1321,8 @@ public class MainActivity extends Activity {
      * 还是看多久——这正是原来两行设置互相打架的根源。
      */
     private String restText() {
-        if (!prefs.restOn()) return "不休息";
-        return "看 " + prefs.watchLimitMin() + " 分 · 歇 " + prefs.restMin() + " 分";
+        if (!prefs.restOn()) return S.t("不休息");
+        return S.t("看 ") + prefs.watchLimitMin() + S.t(" 分 · 歇 ") + prefs.restMin() + S.t(" 分");
     }
 
     /** 预设值仍是分钟数，但显示成钟点；「自定义」走 OptionPanel 的 X 点 X 分输入。 */
@@ -1321,7 +1349,7 @@ public class MainActivity extends Activity {
                     if (end == start) {
                         // 开始=结束在 GateRules 里等于「全天」，家长以为设了个空窗口，
                         // 实际电视整天不锁；保存了还会在设置页留下「18:00 – 18:00」的怪值。
-                        toast("结束不能等于开始；要全天请设 00:00 – 24:00");
+                        toast(S.t("结束不能等于开始；要全天请设 00:00 – 24:00"));
                         return;
                     }
                     prefs.setWindow(start, end);
@@ -1333,7 +1361,7 @@ public class MainActivity extends Activity {
                     App.parentUnlocked = false;
                     hideOptionPanel();
                     refresh();
-                    toast("看电视时间：" + clockText(start) + " – " + clockText(end));
+                    toast(S.t("看电视时间：") + clockText(start) + " – " + clockText(end));
                 }, this::openWindowPanel));
     }
 
@@ -1357,7 +1385,7 @@ public class MainActivity extends Activity {
                         prefs.setWatchLimitMin(0);
                         hideOptionPanel();
                         refresh();
-                        toast("已关闭休息：只受「看电视时间」限制");
+                        toast(S.t("已关闭休息：只受「看电视时间」限制"));
                         return;
                     }
                     openRestMinutesPanel(v);
@@ -1375,7 +1403,7 @@ public class MainActivity extends Activity {
                     prefs.setRestMin(v);
                     hideOptionPanel();
                     refresh();
-                    toast("看满 " + watchMin + " 分钟，歇 " + v + " 分钟");
+                    toast(S.t("看满 ") + watchMin + S.t(" 分钟，歇 ") + v + S.t(" 分钟"));
                 }, this::openRestPanel));
     }
 
@@ -1394,7 +1422,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < vals.length; i++) labels[i] = clockText(vals[i]);
         mountOption(new OptionPanel(this, "固定重置时刻", labels, vals, prefs.resetAtMin(),
                 "分钟", 0, 1439,
-                v -> { prefs.setResetMode(true, v); hideOptionPanel(); refresh(); toast("每日 " + clockText(v) + " 重置"); },
+                v -> { prefs.setResetMode(true, v); hideOptionPanel(); refresh(); toast(S.t("每日 ") + clockText(v) + S.t(" 重置")); },
                 this::openResetPanel));
     }
 
@@ -1402,14 +1430,14 @@ public class MainActivity extends Activity {
         boolean v = !prefs.pauseOnQuiz();
         prefs.setPauseOnQuiz(v);
         refresh();
-        toast("答题时暂停播放：" + (v ? "开启" : "关闭"));
+        toast(S.t("答题时暂停播放：") + (v ? S.t("开启") : S.t("关闭")));
     }
 
     private void toggleBalanceCarryOver() {
         boolean v = !prefs.balanceCarryOver();
         prefs.setBalanceCarryOver(v);
         refresh();
-        toast("余额跨天：" + (v ? "保留" : "清零"));
+        toast(S.t("余额跨天：") + (v ? S.t("保留") : S.t("清零")));
     }
 
     /**
@@ -1418,12 +1446,12 @@ public class MainActivity extends Activity {
      */
     private void promptClearBalance() {
         if (!prefs.hasPin()) {
-            toast("请先设置家长口令");
+            toast(S.t("请先设置家长口令"));
             promptSetPin();
             return;
         }
         long bal = prefs.balanceMs();
-        if (bal <= 0L) { toast("当前没有累计积分"); return; }
+        if (bal <= 0L) { toast(S.t("当前没有累计积分")); return; }
         String sub = "当前已攒 " + Core.fmt(bal) + "。清空后积分归零，"
                 + "正在观看会立刻锁定，需重新答题才能看；此操作不可撤销。";
         promptPinConfirm("清空累计积分", sub, () -> {
@@ -1435,7 +1463,7 @@ public class MainActivity extends Activity {
                         prefs.cooldownUntil(), 0L, 0L, 0L, prefs.ruleDayKey());
             }
             refresh();
-            toast("累计积分已清空");
+            toast(S.t("累计积分已清空"));
         });
     }
 
@@ -1449,15 +1477,15 @@ public class MainActivity extends Activity {
         LauncherIcon.sync(this);
         refresh();
         if (!v) {
-            toast("隐藏图标已关闭：桌面图标保持显示");
+            toast(S.t("隐藏图标已关闭：桌面图标保持显示"));
         } else if (LauncherIcon.hidden(this)) {
-            toast("已隐藏桌面图标：请从通知栏进入本软件");
+            toast(S.t("已隐藏桌面图标：请从通知栏进入本软件"));
         } else if (!LauncherIcon.notifListenerOn(this)) {
-            toast("通知使用权未开，图标暂不隐藏；先去「守护状态」补授权");
+            toast(S.t("通知使用权未开，图标暂不隐藏；先去「守护状态」补授权"));
         } else if (prefs.gateOn() && prefs.phase() != Prefs.IDLE && !prefs.safeMode()) {
-            toast("当前桌面未允许隐藏图标；守护照常运行");
+            toast(S.t("当前桌面未允许隐藏图标；守护照常运行"));
         } else {
-            toast("已开启：启动软件后图标隐藏，之后从通知栏进入");
+            toast(S.t("已开启：启动软件后图标隐藏，之后从通知栏进入"));
         }
     }
 
@@ -1512,7 +1540,7 @@ public class MainActivity extends Activity {
                         prefs.setSubjectMask(mask);
                         hideSubjectPanel();
                         refresh();
-                        toast("出题：" + gradeText());
+                        toast(S.t("出题：") + gradeText());
                     }
                     @Override public void onBack() {
                         hideSubjectPanel();
@@ -1545,7 +1573,7 @@ public class MainActivity extends Activity {
      */
     private void toggleGate() {
         if (!prefs.hasPin()) {
-            toast("先设置 6 位家长口令");
+            toast(S.t("先设置 6 位家长口令"));
             promptSetPin();
             return;
         }
@@ -1565,7 +1593,7 @@ public class MainActivity extends Activity {
             return;
         }
         startForegroundService(new Intent(this, GateService.class).setAction(GateService.ACTION_ENABLE));
-        toast("软件已启动");
+        toast(S.t("软件已启动"));
         refresh();
     }
 
@@ -1574,7 +1602,7 @@ public class MainActivity extends Activity {
         // 桌面上先把入口还回来：服务那边的 ACTION_DISABLE 也会恢复，这里只是不让它慢半拍
         LauncherIcon.setHidden(this, false);
         startService(new Intent(this, GateService.class).setAction(GateService.ACTION_DISABLE));
-        toast("软件已停止，不再锁屏");
+        toast(S.t("软件已停止，不再锁屏"));
         refresh();
     }
 
@@ -1596,20 +1624,20 @@ public class MainActivity extends Activity {
     /** 打开有偿答题遮罩：答对一题加固定分钟，返回键结束。 */
     private void openEarnQuiz() {
         if (!prefs.gateOn()) {
-            toast("先启动软件");
+            toast(S.t("先启动软件"));
             return;
         }
         if (!prefs.quizOn() || prefs.mode() != GateRules.MODE_BANK) {
-            toast("只有「答题积累」方式可以答题加时间");
+            toast(S.t("只有「答题积累」方式可以答题加时间"));
             return;
         }
         int p = prefs.phase();
         if (p == Prefs.REST) {
-            toast("休息中，休息结束后再攒时间");
+            toast(S.t("休息中，休息结束后再攒时间"));
             return;
         }
         if (p == Prefs.OUT) {
-            toast("当前不在看电视时间，先去设置里改「看电视时间」");
+            toast(S.t("当前不在看电视时间，先去设置里改「看电视时间」"));
             return;
         }
         startService(new Intent(this, GateService.class).setAction(GateService.ACTION_EARN_QUIZ));
@@ -1617,18 +1645,18 @@ public class MainActivity extends Activity {
 
     private void startSession() {
         if (prefs.safeMode()) {
-            toast("守护处于安全模式，先在「守护状态」里恢复");
+            toast(S.t("守护处于安全模式，先在「守护状态」里恢复"));
             promptClearSafeMode();
             return;
         }
         if (!prefs.hasPin()) {
-            toast("先设置 6 位家长口令");
+            toast(S.t("先设置 6 位家长口令"));
             promptSetPin();
             return;
         }
         int p = prefs.phase();
         if (p != Prefs.IDLE) {
-            toast("已有会话在进行，请先结束");
+            toast(S.t("已有会话在进行，请先结束"));
             return;
         }
         // 授权检查放在最后：前面几项是「能不能开始」，授权决定的是「开始了会不会停表」。
@@ -1652,7 +1680,7 @@ public class MainActivity extends Activity {
         App.uiUnlocked = false;
         Intent i = new Intent(this, GateService.class).setAction(GateService.ACTION_START);
         startForegroundService(i);
-        toast("已开始：" + prefs.durationMin() + " 分钟后出题");
+        toast(S.t("已开始：") + prefs.durationMin() + S.t(" 分钟后出题"));
         refresh();
         // 回到电视桌面；右下角由守护服务亮 5 秒「本次时长」提示，5 秒后自动收起
         finish();
@@ -1696,7 +1724,7 @@ public class MainActivity extends Activity {
             @Override public void fix(String id) { fixAuth(id); }
             @Override public void startAnyway() {
                 if (!Settings.canDrawOverlays(MainActivity.this)) {
-                    toast("还缺悬浮窗权限：没有它到点出不来题");
+                    toast(S.t("还缺悬浮窗权限：没有它到点出不来题"));
                     return;
                 }
                 // 留一行日志：以后家长反馈「时间不走」时，能立刻看出他是点了「仍然开始」
@@ -1729,7 +1757,7 @@ public class MainActivity extends Activity {
         if (AUTH_NOTIF.equals(id)) {
             if (jump(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) return;
             if (jump(new Intent(Settings.ACTION_SETTINGS))) return;
-            toast("这台电视没有通知使用权页面，请按面板上的 adb 命令开启");
+            toast(S.t("这台电视没有通知使用权页面，请按面板上的 adb 命令开启"));
         }
     }
 
@@ -1749,11 +1777,11 @@ public class MainActivity extends Activity {
      */
     private void exitSession() {
         if (prefs.phase() == Prefs.IDLE) {
-            toast("当前没有进行中的会话");
+            toast(S.t("当前没有进行中的会话"));
             return;
         }
         if (!prefs.hasPin()) {
-            toast("先设置 6 位家长口令");
+            toast(S.t("先设置 6 位家长口令"));
             promptSetPin();
             return;
         }
@@ -1762,7 +1790,7 @@ public class MainActivity extends Activity {
             prefs.resetSession();
             LauncherIcon.setHidden(this, false);
             refresh();
-            toast("会话已结束");
+            toast(S.t("会话已结束"));
         });
     }
 
@@ -1772,7 +1800,7 @@ public class MainActivity extends Activity {
      */
     private void requestOverlay() {
         if (Settings.canDrawOverlays(this)) {
-            toast("已授权，可以开始计时");
+            toast(S.t("已授权，可以开始计时"));
             refresh();
             return;
         }
@@ -1802,7 +1830,7 @@ public class MainActivity extends Activity {
         box.setBackgroundResource(R.drawable.panel_bg);
         box.setPadding(Ui.dp(this, 48), Ui.dp(this, 36), Ui.dp(this, 48), Ui.dp(this, 36));
 
-        box.addView(Ui.title(this, "怎么开启「显示在其他应用上层」", 28));
+        box.addView(Ui.title(this, S.t("怎么开启「显示在其他应用上层」"), 28));
 
         box.addView(section("① 用 ADB（最可靠，不需要 root）"));
         box.addView(mono("adb shell appops set " + getPackageName() + " SYSTEM_ALERT_WINDOW allow"));
@@ -1817,7 +1845,7 @@ public class MainActivity extends Activity {
         box.addView(section("③ 两条都找不到"));
         box.addView(section("说明这台固件彻底隐藏了该权限，请把日志发我，我改成「Activity 兜底锁屏」模式。"));
 
-        TextView retry = Ui.key(this, "已开启，重新检测", 22);
+        TextView retry = Ui.key(this, S.t("已开启，重新检测"), 22);
         retry.setBackgroundResource(R.drawable.opt_bg);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 62));
         rlp.topMargin = Ui.dp(this, 26);
@@ -1825,8 +1853,8 @@ public class MainActivity extends Activity {
         retry.setOnClickListener(v -> {
             d.dismiss();
             refresh();
-            if (Settings.canDrawOverlays(this)) toast("检测到已授权");
-            else toast("仍未检测到授权");
+            if (Settings.canDrawOverlays(this)) toast(S.t("检测到已授权"));
+            else toast(S.t("仍未检测到授权"));
         });
 
         sv.addView(box, new FrameLayout.LayoutParams(-1, -2));
@@ -1879,19 +1907,19 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(Ui.dp(this, 88), Ui.dp(this, 44), Ui.dp(this, 88), Ui.dp(this, 44));
 
-        TextView back = Ui.key(this, "← 返回设置", 22);
+        TextView back = Ui.key(this, S.t("← 返回设置"), 22);
         back.setBackgroundResource(R.drawable.opt_bg);
         back.setMinWidth(Ui.dp(this, 190));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, Ui.dp(this, 56));
         box.addView(back, blp);
         back.setOnClickListener(v -> hideLogPanel());
 
-        TextView title = Ui.title(this, "运行日志", 30);
+        TextView title = Ui.title(this, S.t("运行日志"), 30);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.topMargin = Ui.dp(this, 16);
         box.addView(title, tlp);
 
-        box.addView(Ui.label(this, "只读页面，不会改设置。反馈问题时拍照发来即可。", 16, Ui.DIM));
+        box.addView(Ui.label(this, S.t("只读页面，不会改设置。反馈问题时拍照发来即可。"), 16, Ui.DIM));
 
         logBody = Ui.label(this, logText(), 18, Ui.TEXT);
         logBody.setTypeface(android.graphics.Typeface.MONOSPACE);
@@ -1904,7 +1932,7 @@ public class MainActivity extends Activity {
         llp.topMargin = Ui.dp(this, 14);
         box.addView(logBody, llp);
 
-        TextView cap = Ui.label(this, "在电脑上抓完整日志：", 17, Ui.DIM);
+        TextView cap = Ui.label(this, S.t("在电脑上抓完整日志："), 17, Ui.DIM);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
         clp.topMargin = Ui.dp(this, 16);
         box.addView(cap, clp);
@@ -1912,7 +1940,7 @@ public class MainActivity extends Activity {
         box.addView(Ui.label(this,
                 "Android 11 上过滤不到时：adb logcat -d | grep -i quizgate", 16, Ui.DIM));
 
-        TextView backBottom = Ui.key(this, "← 返回设置", 22);
+        TextView backBottom = Ui.key(this, S.t("← 返回设置"), 22);
         backBottom.setBackgroundResource(R.drawable.opt_bg);
         LinearLayout.LayoutParams bblp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 58));
         bblp.topMargin = Ui.dp(this, 16);
@@ -1993,7 +2021,7 @@ public class MainActivity extends Activity {
                             // 那个是锁屏遮罩上的 5 分钟看电视豁免，跟设口令无关。
                             App.uiUnlocked = true;
                             hidePinOverlay();
-                            toast("口令已设置");
+                            toast(S.t("口令已设置"));
                             // 设完口令立刻出码：这是全流程里最容易「码丢了都不知道」的一刻
                             showRecoveryCode(prefs.newRecoveryCode());
                             refresh();
@@ -2032,7 +2060,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onPinCancel() {
                 pinConfirm = null;       // 取消 = 不执行任何待确认动作
-                if (!prefs.hasPin()) { toast("必须先设置家长口令"); return; }
+                if (!prefs.hasPin()) { toast(S.t("必须先设置家长口令")); return; }
                 // 取消进设置的门禁 = 回首页；从设置页改口令的返回 = 留在设置页
                 if (gateRequired) { hidePinOverlay(); showHome(); }
                 else hidePinOverlay();
@@ -2110,25 +2138,25 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (valueDuration == null) return;
-        valueDuration.setText(prefs.durationMin() + " 分钟");
-        valueExtend.setText("+ " + prefs.extendMin() + " 分钟");
+        valueDuration.setText(prefs.durationMin() + S.t(" 分钟"));
+        valueExtend.setText("+ " + prefs.extendMin() + S.t(" 分钟"));
         if (homeModeLabel != null) homeModeLabel.setText(homeModeLine());
-        if (homeBtnGate != null) homeBtnGate.setText(prefs.gateOn() ? "停止软件" : "启动软件");
+        if (homeBtnGate != null) homeBtnGate.setText(prefs.gateOn() ? S.t("停止软件") : S.t("启动软件"));
         // 三颗核心按钮等宽，按钮上只写功能名；当前方式在状态卡里单独一行显示
-        if (homeBtnMode != null) homeBtnMode.setText("答题方式");
+        if (homeBtnMode != null) homeBtnMode.setText(S.t("答题方式"));
         refreshEarnButton();
         refreshModePicker();
-        valueFixedNeed.setText(prefs.fixedNeed() + " 题");
-        valueFirstNeed.setText(prefs.firstNeed() + " 题");
-        valueStepAdd.setText("+ " + prefs.stepAdd() + " 题");
+        valueFixedNeed.setText(prefs.fixedNeed() + S.t(" 题"));
+        valueFirstNeed.setText(prefs.firstNeed() + S.t(" 题"));
+        valueStepAdd.setText("+ " + prefs.stepAdd() + S.t(" 题"));
         valuePer.setText("+ " + GateRules.secText(prefs.perAnswerSec()));
         valueWrongSec.setText("− " + GateRules.secText(prefs.perWrongSec()));
-        valueMinBank.setText("满 " + prefs.minBankMin() + " 分钟");
+        valueMinBank.setText(S.t("满 ") + prefs.minBankMin() + S.t(" 分钟"));
         valueClearBalance.setText(prefs.balanceMs() > 0
                 ? "已攒 " + Core.fmt(prefs.balanceMs()) + " · 点击清空" : "当前 0");
         valueClearBalance.setTextColor(prefs.balanceMs() > 0 ? Ui.BAD : Ui.DIM);
         if (modeBankNote != null) {
-            modeBankNote.setText("当前已攒 " + Core.fmt(prefs.balanceMs())
+            modeBankNote.setText(S.t("当前已攒 ") + Core.fmt(prefs.balanceMs())
                     + " · 答对 +" + GateRules.secText(prefs.perAnswerSec())
                     + " · 答错 −" + GateRules.secText(prefs.perWrongSec()) + "\n"
                     + "答题积累模式下余额满 " + prefs.minBankMin()
@@ -2138,25 +2166,26 @@ public class MainActivity extends Activity {
         valueRest.setText(restText());
         valueReset.setText(prefs.fixedResetMoment()
                 ? clockText(prefs.resetAtMin()) : "跨天 0 点");
-        valuePause.setText(prefs.pauseOnQuiz() ? "暂停" : "不暂停");
-        valueCarryOver.setText(prefs.balanceCarryOver() ? "保留" : "清零");
+        valuePause.setText(prefs.pauseOnQuiz() ? S.t("暂停") : S.t("不暂停"));
+        valueCarryOver.setText(prefs.balanceCarryOver() ? S.t("保留") : S.t("清零"));
         valueGrade.setText(gradeText());
         if (valueBank != null) valueBank.setText(bankName());
-        valuePin.setText(prefs.hasPin() ? "已设置" : "未设置");
+        valuePin.setText(prefs.hasPin() ? S.t("已设置") : S.t("未设置"));
         // 只存哈希：应用里看不到已生成的码，想再看只能重新生成（旧码立即作废）
-        valueRecovery.setText(!prefs.hasRecoveryCode() ? "未生成"
+        valueRecovery.setText(!prefs.hasRecoveryCode() ? S.t("未生成")
                 : (prefs.recoverySaved() ? "已保存" : "待拍照"));
         if (valueHideIcon != null) {
-            valueHideIcon.setText(prefs.hideIcon() ? "开启" : "关闭");
+            valueHideIcon.setText(prefs.hideIcon() ? S.t("开启") : S.t("关闭"));
             // 守护中被隐藏时给家长一句提醒，免得找不到入口以为是应用没了
             valueHideIcon.setTextColor(prefs.hideIcon() && LauncherIcon.hidden(this)
                     ? Ui.BAD : Ui.ACCENT);
         }
+        if (valueLang != null) valueLang.setText(S.isEn() ? "English" : S.t("中文"));
         valueVersion.setText(versionLabel());
         // 有新版＝黄字（能点），没有＝灰字（点了只会提示已是最新）
         valueVersion.setTextColor(hasNewVersion() ? Ui.ACCENT : Ui.DIM);
         if (valueLog != null) {
-            valueLog.setText("查看 ›");
+            valueLog.setText(S.t("查看 ›"));
             valueLog.setTextColor(Ui.ACCENT);
         }
         refreshAnchorWarn();
@@ -2197,12 +2226,12 @@ public class MainActivity extends Activity {
             valueGuard.setTextColor(color);
         }
         if (homeGuard != null) {
-            homeGuard.setText("守护状态：" + txt);
+            homeGuard.setText(S.t("守护状态：") + txt);
             homeGuard.setTextColor(color);
         }
         // 总开关由服务在 onStartCommand 里异步置位（ENABLE 才会 setGateOn(true)），
         // onClick 里同步 refresh 会读到旧值，按钮卡在「启动软件」。这里每秒校正一次。
-        if (homeBtnGate != null) homeBtnGate.setText(prefs.gateOn() ? "停止软件" : "启动软件");
+        if (homeBtnGate != null) homeBtnGate.setText(prefs.gateOn() ? S.t("停止软件") : S.t("启动软件"));
     }
 
     /** 当前页面该先给谁焦点。1.2.9 起设置页顶部没有返回按钮了，落在第一项「本次时长」上。 */
@@ -2231,7 +2260,7 @@ public class MainActivity extends Activity {
      */
     private void promptClearSafeMode() {
         if (!prefs.safeMode()) {
-            toast("守护运行正常");
+            toast(S.t("守护运行正常"));
             return;
         }
         Dialog d = new Dialog(this);
@@ -2240,7 +2269,7 @@ public class MainActivity extends Activity {
         box.setBackgroundResource(R.drawable.panel_bg);
         box.setPadding(Ui.dp(this, 48), Ui.dp(this, 36), Ui.dp(this, 48), Ui.dp(this, 36));
 
-        box.addView(Ui.title(this, "守护已停止（安全模式）", 26));
+        box.addView(Ui.title(this, S.t("守护已停止（安全模式）"), 26));
         TextView body = Ui.label(this,
                 "应用连续启动崩溃 " + Math.max(Prefs.MAX_CRASH, prefs.crashCount()) + " 次后，会自动停止挂遮罩。"
                         + "这不是故障，是故意做的熔断 —— 保证最坏情况是「没守护」，而不是「电视反复闪屏开不了机」。\n\n"
@@ -2257,18 +2286,18 @@ public class MainActivity extends Activity {
         btnlp.topMargin = Ui.dp(this, 24);
         box.addView(btns, btnlp);
 
-        TextView heal = Ui.key(this, "恢复守护", 22);
+        TextView heal = Ui.key(this, S.t("恢复守护"), 22);
         heal.setBackgroundResource(R.drawable.opt_bg);
         heal.setMinWidth(Ui.dp(this, 200));
         heal.setOnClickListener(v -> {
             prefs.clearSafeMode();
             d.dismiss();
             refresh();
-            toast("守护已恢复，请重新开始计时");
+            toast(S.t("守护已恢复，请重新开始计时"));
         });
         btns.addView(heal);
 
-        TextView keep = Ui.key(this, "继续停用", 22);
+        TextView keep = Ui.key(this, S.t("继续停用"), 22);
         keep.setBackgroundResource(R.drawable.opt_bg);
         keep.setMinWidth(Ui.dp(this, 200));
         keep.setOnClickListener(v -> d.dismiss());
@@ -2493,7 +2522,7 @@ public class MainActivity extends Activity {
                 && e.getAction() == android.view.KeyEvent.ACTION_DOWN
                 && e.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
             if (gate != null && gate.getParent() != null) {
-                if (!prefs.hasPin()) { toast("必须先设置家长口令"); return true; }
+                if (!prefs.hasPin()) { toast(S.t("必须先设置家长口令")); return true; }
                 hidePinOverlay();
             }
             showHome();
@@ -2526,7 +2555,7 @@ public class MainActivity extends Activity {
                     prefs.markRecoverySaved();
                     hideRecoveryCode();
                     refresh();
-                    toast("恢复码已确认保存");
+                    toast(S.t("恢复码已确认保存"));
                 },
                 () -> showRecoveryCode(prefs.newRecoveryCode()));
         root.addView(codeOverlay, new FrameLayout.LayoutParams(-1, -1));
@@ -2555,7 +2584,7 @@ public class MainActivity extends Activity {
                 }
                 App.uiUnlocked = true;
                 hidePinOverlay();
-                toast("口令已重设，恢复码已换新，请重新拍照");
+                toast(S.t("口令已重设，恢复码已换新，请重新拍照"));
             }
             refresh();
         });
@@ -2596,7 +2625,7 @@ public class MainActivity extends Activity {
                     maybeShowUpdate();
                 }
             } else if (announce) {
-                toast("当前已是最新版本 " + versionText());
+                toast(S.t("当前已是最新版本 ") + versionText());
             }
         });
     }
@@ -2646,7 +2675,7 @@ public class MainActivity extends Activity {
         box.setBackgroundResource(R.drawable.panel_bg);
         box.setPadding(Ui.dp(this, 48), Ui.dp(this, 36), Ui.dp(this, 48), Ui.dp(this, 36));
 
-        box.addView(Ui.title(this, "上次守护被系统终止了", 26));
+        box.addView(Ui.title(this, S.t("上次守护被系统终止了"), 26));
         TextView body = Ui.label(this,
                 "检测到约 " + Math.max(1, gap / 60_000) + " 分钟的计时缺口。\n\n"
                         + "这台小米电视在按电源键待机时，会强制停止所有第三方应用"
@@ -2659,7 +2688,7 @@ public class MainActivity extends Activity {
         blp.topMargin = Ui.dp(this, 16);
         box.addView(body, blp);
 
-        TextView ok = Ui.key(this, "知道了", 22);
+        TextView ok = Ui.key(this, S.t("知道了"), 22);
         ok.setBackgroundResource(R.drawable.opt_bg);
         LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 60));
         olp.topMargin = Ui.dp(this, 24);

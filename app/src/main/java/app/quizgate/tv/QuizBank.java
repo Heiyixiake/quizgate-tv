@@ -250,7 +250,9 @@ public final class QuizBank {
             if (cached != null) return cached;
         }
         List<Q> list = new ArrayList<>();
-        String path = "quiz/" + subjectKey + "_grade_" + grade + ".json";
+        // v1.8.0：英文模式读 quiz_en/ 下的美国 K-8 英文题库，中文模式读原 quiz/。
+        String dir = S.isEn() ? "quiz_en/" : "quiz/";
+        String path = dir + subjectKey + "_grade_" + grade + ".json";
         long t0 = android.os.SystemClock.uptimeMillis();
         try {
             AssetManager am = ctx.getAssets();
