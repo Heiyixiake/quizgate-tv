@@ -553,3 +553,6 @@ shasum -a 256 -c SHA256SUMS.txt
 # 或单独看指纹：
 shasum -a 256 quizgate-1.7.1.apk
 ```
+
+
+> **v1.8.0 (Heiyixiake fork)**: 中英双语支持 — 设置页可切换 Chinese/English；英文模式使用内置美国 K-8 英文题库。
