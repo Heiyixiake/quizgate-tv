@@ -1,0 +1,23 @@
+name: genkey (one-time)
+on:
+  workflow_dispatch:
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate release keystore
+        run: |
+          mkdir -p keystore
+          echo "qinggang2026" > keystore/release.pass
+          keytool -genkeypair -keystore keystore/release.jks -alias quizgate \
+            -storepass qinggang2026 -keypass qinggang2026 \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=QuizGate Bilingual,O=Heiyixiake,C=CN" >/dev/null 2>&1
+          echo "===KEYSTORE_B64_BEGIN==="
+          base64 -w 0 keystore/release.jks
+          echo ""
+          echo "===KEYSTORE_B64_END==="
