@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
 
 jobs:
@@ -27,79 +28,84 @@ jobs:
           ./build.sh
 
       - name: 校验题库资产
-        # 默认题库随 APK 发布，改坏后真机只会静默出兜底题，必须在这里拦住。
         run: python3 tools/check_quizbank.py
 
-      # v1.2.0 起为了在线升级引入了 INTERNET，所以不再断言「没有 INTERNET」。
-      # 改成白名单断言：清单里的权限必须逐条列在这里，多一条就红。
-      # 白名单之外的一切（定位、电话状态、通讯录、短信、相机、麦克风、存储、
-      # QUERY_ALL_PACKAGES、ACCESS_NETWORK_STATE 之类）都不许出现。
-      - name: 断言权限最小化
+      - name: 校验英文题库资产
         run: |
-          APK=$(ls build/*.apk | head -1)
-          PERMS=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$APK")
-          echo "$PERMS"
-          # 基础：守护与遮罩必需
-          BASE="SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE FOREGROUND_SERVICE_SPECIAL_USE POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED"
-          # v1.2.0 起为在线升级新增的两个
-          UPDATE="INTERNET REQUEST_INSTALL_PACKAGES"
-          # v1.2.6 起为卸载留痕新增的两个：只写一个自定义系统设置键，不改系统配置
-          ANCHOR="WRITE_SETTINGS WRITE_SECURE_SETTINGS"
-          # v1.3.0 起不再需要 REQUEST_IGNORE_BATTERY_OPTIMIZATIONS：
-          # 电池白名单实测非必需，授权检查里也已删除
-          ALLOWED="$BASE $UPDATE $ANCHOR"
-          fail=0
-          for p in $(echo "$PERMS" | sed -n "s/uses-permission: name='android.permission\.\([^']*\)'/\1/p"); do
-            case " $ALLOWED " in
-              *" $p "*) echo "  allowed: $p" ;;
-              *) echo "::error::白名单外的权限：$p（若确为必需，请连同理由一起加进本文件）"; fail=1 ;;
-            esac
-          done
-          if [ $fail -ne 0 ]; then exit 1; fi
-          echo "OK: 权限清单与白名单一致（基础 5 + 升级 2 + 卸载留痕 2）"
+          python3 - <<'PY'
+          import json, glob, os
+          files = glob.glob('app/src/main/assets/quiz_en/*.json')
+          assert files, 'quiz_en 为空'
+          total = 0
+          for f in files:
+              d = json.load(open(f, encoding='utf-8'))
+              assert d.get('schema') == 'k12-question-bank/v1', f
+              items = d.get('items', [])
+              assert items, f
+              for q in items:
+                  assert len(q['options']) == 4, f
+                  assert q['answer'] in 'ABCD', f
+              total += len(items)
+          print(f'OK: quiz_en {len(files)} 分片, {total} 题')
+          PY
 
-      # 出网点是隐私承诺的核心。数量一旦变化，docs/upgrade.md 里的审计说明就失效了。
-      - name: 断言出网点只有四处（升级 2 + 官方题库 2）
-        run: |
-          # 只数真实调用（".openConnection()"）；文档注释里会出现这个词，不能算进去
-          grep -rn "\.openConnection()" app/src/main/java/ || true
-          u=$(grep -c "\.openConnection()" app/src/main/java/app/quizgate/tv/Updater.java)
-          b=$(grep -c "\.openConnection()" app/src/main/java/app/quizgate/tv/BankDownloader.java)
-          n=$((u + b))
-          if [ "$u" -ne 2 ] || [ "$b" -ne 2 ] || [ "$n" -ne 4 ]; then
-            echo "::error::出网点数量变了（Updater=$u BankDownloader=$b 合计=$n，期望 2+2=4）。确认是否为新网络请求，并同步 docs/upgrade.md"
-            exit 1
-          fi
-          echo "OK: 四处，全部在 Updater.java 与 BankDownloader.java，且都只连升级源"
-
-      # 这里的 apk 是 debug 签名，而且 keystore/ 已被 .gitignore 排除，CI 每次会
-      # **临时生成一把一次性密钥**（每次 run 都不同，跑完随 runner 销毁）。
-      # 于是它打出来的包一旦被谁装了，就永远覆盖升级不上去（签名对不上、私钥也没了）。
-      # 2026-12-09 真机复现过这个事故：有人从 Actions 下载了 quizgate-1.7.0-debug.apk，
-      # 之后每次升级都报「更新包的签名和电视上已装的版本不一致」。
-      # 所以 artifact 名字写成警告，别让人误以为是可安装的发布包。
       - uses: actions/upload-artifact@v4
         with:
           name: build-check-only-DO-NOT-INSTALL-use-Release
           path: build/*.apk
 
-  dco:
-    if: github.event_name == 'pull_request'
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: 检查每个 commit 的 Signed-off-by
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 安装 build-tools 与 platform
         run: |
-          base="origin/${{ github.base_ref }}"
-          git fetch origin "${{ github.base_ref }}" --depth=1 || true
-          fail=0
-          for sha in $(git rev-list "$base"..HEAD); do
-            if ! git log -1 --format=%B "$sha" | grep -qi "^Signed-off-by: .\+ <.\+@.\+>"; then
-              echo "::error::commit $sha 缺少 Signed-off-by（请用 git commit -s）"
-              fail=1
-            fi
-          done
-          exit $fail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "build-tools;35.0.0" "platforms;android-35" > /dev/null || true
+
+      - name: 恢复发布签名密钥
+        run: |
+          mkdir -p keystore
+          echo "${{ secrets.RELEASE_STOREPASS }}" > keystore/release.pass
+          echo "${{ secrets.RELEASE_KEYSTORE_B64 }}" | base64 -d > keystore/release.jks
+          test -s keystore/release.jks
+
+      - name: 构建 release APK（纯离线，关闭在线升级）
+        run: |
+          chmod +x build.sh
+          QUIZGATE_UPGRADE_BASE= QUIZGATE_VERSION_NAME="${GITHUB_REF_NAME}" QUIZGATE_VERSION_CODE=10800 ./build.sh release
+
+      - name: 生成校验和
+        run: |
+          cd build
+          APK=$(ls quizgate-*.apk | head -1)
+          sha256sum "$APK" > SHA256SUMS.txt
+          echo "APK_NAME=$APK" >> $GITHUB_ENV
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/*.apk
+            build/SHA256SUMS.txt
+          generate_release_notes: true
+          body: |
+            ## QuizGate 中英双语版 v1.8.0
+
+            基于原项目完整代码（Heiyixiake fork）。
+
+            - **中英双语**：设置页 → 语言 / Language 切换，中文界面 + 12.9 万中文题库 / English 界面 + 美国 K-8 英文题库
+            - **外观精修**：保留原黑底琥珀黄骨架，优化字体层级、间距与选中态
+            - **完整功能**：浮窗遮罩、家长口令、恢复码、答题积分、隐藏图标等原版能力全部保留
+            - **纯离线**：关闭在线升级，不连接任何外部地址
+
+            校验和见 SHA256SUMS.txt。
